@@ -171,6 +171,7 @@ def tool_token_snapshot(args: dict) -> dict:
 def tool_screen_long_tail(args: dict) -> dict:
     """Sweep paged /coins/markets and filter the tail by liquidity and risk rules."""
     pages = max(1, min(int(args.get("pages", 4)), 10))
+    start_page = max(1, min(int(args.get("start_page", 4)), 40))
     per_page = 250
     min_volume = float(args.get("min_volume_usd", 25_000))
     max_risk = int(args.get("max_risk", 55))
@@ -179,7 +180,7 @@ def tool_screen_long_tail(args: dict) -> dict:
     limit = max(1, min(int(args.get("limit", 10)), 50))
 
     accepted, scanned, skipped = [], 0, 0
-    for page in range(1, pages + 1):
+    for page in range(start_page, start_page + pages):
         rows = _get("/coins/markets", {
             "vs_currency": "usd",
             "order": "market_cap_desc",
@@ -278,7 +279,9 @@ TOOLS = {
             "type": "object",
             "properties": {
                 "pages": {"type": "integer", "minimum": 1, "maximum": 10, "default": 4,
-                          "description": "250 coins per page; 4 pages = top 1000"},
+                          "description": "How many pages to sweep, 250 coins each"},
+                "start_page": {"type": "integer", "minimum": 1, "maximum": 40, "default": 4,
+                               "description": "Page offset. 4 starts at rank ~751 — this is what makes the sweep a long-tail sweep instead of a top-1000 reprint."},
                 "min_volume_usd": {"type": "number", "default": 25000},
                 "min_market_cap_usd": {"type": "number", "default": 100000},
                 "max_fdv_multiple": {"type": "number", "default": 4.0},
